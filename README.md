@@ -22,6 +22,21 @@ Requirements: Android SDK platform 35, build-tools 35, JDK 17+, Android Studio o
 
 `https://posmana.com/wp/index.php?rest_route=/wp/v2/posts` and `.../pages`, with `per_page=20&_fields=id,title,excerpt,link`. Verified live: these return HTTP 200. The `posmana_product` type currently returns `rest_no_route`, so the app does not depend on it. The pretty permalink form is not used because it returns 404.
 
+## Automated release
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`: it decodes the signing keystore from secrets, builds `:app:assembleRelease`, verifies the APK signature with `apksigner`, and publishes the APK on a GitHub Release. `workflow_dispatch` does the same from the Actions tab.
+
+Required repository secrets (already configured on this repo):
+
+| Name | Purpose |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | Base64 of the JKS signing keystore |
+| `RELEASE_KEYSTORE_PASSWORD` | Keystore password |
+| `RELEASE_KEY_ALIAS` | Key alias |
+| `RELEASE_KEY_PASSWORD` | Key password |
+
+The keystore is not in the repository. Keep these four values together — losing them prevents future signed updates.
+
 ## Structure
 
 ```

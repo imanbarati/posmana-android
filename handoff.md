@@ -20,6 +20,11 @@ A native Android client for the POSMANA WordPress site at `https://posmana.com/w
 - RTL is declared in the manifest (`android:supportsRtl="true"`).
 - `app/src/test/.../PosmanaApiTest.kt` covers HTML stripping and whitespace collapsing.
 - `.github/workflows/build.yml` installs SDK 35, runs `assembleDebug` and unit tests, and uploads the APK artifact.
+- `.github/workflows/release.yml` builds and publishes a signed release APK on `v*` tags. Signing reads four repository secrets; no keystore is committed.
+
+## Release process
+
+Push a `v*` tag (for example `v0.1.0`). The workflow decodes `RELEASE_KEYSTORE_BASE64`, builds `:app:assembleRelease`, verifies the signature with `apksigner`, and attaches the APK to a GitHub Release. Keep all four signing secrets together; losing them blocks signed updates. Replace the generated keystore with your own before any public distribution if you need a different identity.
 
 ## Work for the next agent
 
