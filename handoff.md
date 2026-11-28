@@ -57,5 +57,5 @@ The original brief ended with "handoff.md for gemini 4 neon". Neon is unresolved
 | Debug APK | built, 8.3 MB | artifact `posmana-debug-apk` on the successful run |
 | Signed release APK | published | Release `v0.1.0`, asset `posmana-0.1.0.apk` (6,476,612 bytes), apksigner verified |
 | Offline cache | implemented | `PosmanaCache.kt` with JVM round-trip tests, CI green |
-| Instrumented UI tests | compiled, not executed | two emulator boot attempts failed with timeout on GitHub Linux runners |
+| Instrumented UI tests | compiled, not executed | runs `46147413069` / `46151146029`: emulator booted on macOS but instrumentation found 0 tests and crashed; workflow is manual-only |
 | First paint on device | not verified | no emulator/device run yet |

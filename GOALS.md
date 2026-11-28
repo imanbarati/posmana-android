@@ -20,7 +20,7 @@ Living list. Status is updated only after a verified run, never on intent.
 | JVM test for REST JSON parsing | achieved | CI unit-test step success on commit `ae18ffe` |
 | Signed release for v0.1.1 | achieved | Release `v0.1.1`, `posmana-0.1.1.apk` (6,476,612 bytes), apksigner verified |
 | Offline caching | achieved | `PosmanaCache.kt` + round-trip JVM tests; CI green on commit `c8b0a01` |
-| Instrumented UI tests | compiled, not executed | `:app:assembleDebugAndroidTest` green; two CI emulator attempts failed to boot |
+| Instrumented UI tests | compiled, not executed | CI runs `46147413069` and `46151146029`: emulator booted on macOS but "Starting 0 tests" then "Instrumentation run failed due to Process crashed"; workflow is manual-only until fixed |
 | Signed release v0.1.2 | achieved | `posmana-0.1.2.apk` (6,476,616 bytes), versionCode 3, apksigner verified |
 
 ## Next goals (not started)
