@@ -49,3 +49,12 @@ jobs:
 
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Instrumented UI tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon
