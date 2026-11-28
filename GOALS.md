@@ -19,11 +19,12 @@ Living list. Status is updated only after a verified run, never on intent.
 | Page-based "Load more" | achieved | CI `assembleDebug` success on commit `ae18ffe` |
 | JVM test for REST JSON parsing | achieved | CI unit-test step success on commit `ae18ffe` |
 | Signed release for v0.1.1 | achieved | Release `v0.1.1`, `posmana-0.1.1.apk` (6,476,612 bytes), apksigner verified |
+| Offline caching | achieved | `PosmanaCache.kt` + round-trip JVM tests; CI green on commit `c8b0a01` |
+| Instrumented UI tests | written, not executed | Two CI emulator attempts failed to boot; tests are compiled by `:app:assembleDebugAndroidTest` |
 
 ## Next goals (not started)
 
-1. Install the APK on an emulator and a device; verify first paint, RTL layout, scrolling, search, detail dialog, load more, and retry offline.
-2. Add offline caching so the last successful page shows when the network fails.
-3. Add an instrumented UI test run on a CI emulator.
-4. Replace the generated signing keystore with the project's own key before public distribution.
-5. Add deep links from the website to the app for acquisition attribution.
+1. Install the APK on a physical arm64 device and verify first paint, RTL layout, scrolling, search, detail dialog, load more, and offline fallback.
+2. Run the instrumented tests on a local emulator or macOS runner; GitHub Linux runners failed to boot an emulator twice.
+3. Replace the generated signing keystore with the project's own key before public distribution.
+4. Add deep links from the website to the app for acquisition attribution.

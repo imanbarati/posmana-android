@@ -41,8 +41,10 @@ The keystore is not in the repository. Keep these four values together — losin
 
 ```
 app/src/main/java/com/imanbarati/posmana/
-  MainActivity.kt   Compose UI, tabs, states, retry
+  MainActivity.kt   Compose UI, tabs, search, paging, detail dialog, offline fallback
   PosmanaApi.kt     REST fetch and HTML stripping
+  PosmanaCache.kt   last successful page stored in app files
+app/src/androidTest/  Compose UI tests (compiled in CI; execution needs a device/emulator)
 app/src/main/res/values/styles.xml
 app/src/main/AndroidManifest.xml
 handoff.md          Gemini handoff and open "Neon" question
