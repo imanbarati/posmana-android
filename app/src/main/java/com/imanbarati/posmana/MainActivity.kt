@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PosmanaApp() {
+    val context = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
     var reload by remember { mutableIntStateOf(0) }
     var items by remember { mutableStateOf<List<PosItem>>(emptyList()) }
@@ -67,14 +69,29 @@ fun PosmanaApp() {
     }
 
     LaunchedEffect(kind, reload, page) {
-        loading = true
         error = null
+        if (page == 1 && items.isEmpty()) {
+            val cached = withContext(Dispatchers.IO) { PosmanaCache.load(context, kind) }
+            if (cached.isNotEmpty()) {
+                items = cached
+                loading = false
+            } else {
+                loading = true
+            }
+        } else {
+            loading = true
+        }
         try {
             val result = withContext(Dispatchers.IO) { PosmanaApi.load(kind, page) }
             items = if (page == 1) result else items + result
             hasMore = result.size == 20
+            withContext(Dispatchers.IO) { PosmanaCache.save(context, kind, items) }
         } catch (exception: Exception) {
-            error = exception.message ?: "خطا در اتصال به سایت"
+            error = if (items.isNotEmpty()) {
+                "اتصال برقرار نشد؛ محتوای ذخیره شده نمایش داده می شود."
+            } else {
+                exception.message ?: "خطا در اتصال به سایت"
+            }
         } finally {
             loading = false
         }
@@ -98,7 +115,7 @@ fun PosmanaApp() {
                     loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                    error != null -> Column(
+                    error != null && filtered.isEmpty() -> Column(
                         Modifier.fillMaxSize().padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,7 +126,17 @@ fun PosmanaApp() {
                     filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("موردی برای نمایش نیست")
                     }
-                    else -> ItemList(filtered, hasMore, { selected = it }) { page += 1 }
+                    else -> Column(Modifier.fillMaxSize()) {
+                        if (error != null) {
+                            Text(
+                                error.orEmpty(),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+                        ItemList(filtered, hasMore, { selected = it }) { page += 1 }
+                    }
                 }
                 selected?.let { DetailDialog(it) { selected = null } }
             }
