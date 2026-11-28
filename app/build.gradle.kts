@@ -28,6 +28,7 @@ android {
         targetSdk = 35
         versionCode = (System.getenv("RELEASE_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("RELEASE_VERSION") ?: "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
