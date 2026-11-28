@@ -15,9 +15,11 @@ A native Android client for the POSMANA WordPress site at `https://posmana.com/w
 ## What is implemented
 
 - `app/src/main/java/com/imanbarati/posmana/PosmanaApi.kt` — plain `HttpURLConnection` + `org.json`, no third-party HTTP client. Strips HTML from rendered titles/excerpts.
-- `MainActivity.kt` — Material 3 Compose UI with two tabs (products, posts), loading state, empty state, recoverable error state with retry, and links opened externally.
-- Gradle Kotlin DSL, AGP 8.9.2, Kotlin 2.1.20, Compose BOM, minSdk 26, targetSdk/compileSdk 35.
+- `app/src/main/java/com/imanbarati/posmana/MainActivity.kt` — Material 3 Compose UI with two tabs (posts, pages), search field, loading/empty/error states with retry, and an in-app detail dialog with an optional browser link.
+- Gradle Kotlin DSL with a committed Gradle 8.14 wrapper, AGP 8.9.2, Kotlin 2.1.20, Compose BOM, minSdk 26, targetSdk/compileSdk 35.
 - RTL is declared in the manifest (`android:supportsRtl="true"`).
+- `app/src/test/.../PosmanaApiTest.kt` covers HTML stripping and whitespace collapsing.
+- `.github/workflows/build.yml` installs SDK 35, runs `assembleDebug` and unit tests, and uploads the APK artifact.
 
 ## Work for the next agent
 

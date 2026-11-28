@@ -10,16 +10,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Dialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -51,7 +57,12 @@ fun PosmanaApp() {
     var items by remember { mutableStateOf<List<PosItem>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var query by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<PosItem?>(null) }
     val kind = if (tab == 0) "posts" else "pages"
+    val filtered = if (query.isBlank()) items else items.filter {
+        it.title.contains(query, ignoreCase = true) || it.summary.contains(query, ignoreCase = true)
+    }
 
     LaunchedEffect(kind, reload) {
         loading = true
@@ -72,6 +83,13 @@ fun PosmanaApp() {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("نوشته ها") })
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("صفحات") })
                 }
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("جستجو") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                )
                 when {
                     loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -84,10 +102,31 @@ fun PosmanaApp() {
                         Text(error.orEmpty())
                         Button(onClick = { reload += 1 }) { Text("دوباره تلاش کنید") }
                     }
-                    items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("موردی برای نمایش نیست")
                     }
-                    else -> ItemList(items)
+                    else -> ItemList(filtered) { selected = it }
+                }
+                selected?.let { DetailDialog(it) { selected = null } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ItemList(items: List<PosItem>, onSelect: (PosItem) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+    ) {
+        items(items, key = { it.id }) { item ->
+            Card(Modifier.fillMaxWidth().clickable { onSelect(item) }) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(item.title, style = MaterialTheme.typography.titleMedium)
+                    if (item.summary.isNotBlank()) {
+                        Text(item.summary, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -95,23 +134,24 @@ fun PosmanaApp() {
 }
 
 @Composable
-private fun ItemList(items: List<PosItem>) {
+private fun DetailDialog(item: PosItem, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-    ) {
-        items(items, key = { it.id }) { item ->
-            Card(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = item.link.isNotBlank()) { uriHandler.openUri(item.link) },
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium)
-                    if (item.summary.isNotBlank()) {
-                        Text(item.summary, style = MaterialTheme.typography.bodyMedium)
+    Dialog(onDismissRequest = onDismiss) {
+        Card(Modifier.fillMaxWidth().padding(16.dp)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(item.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    item.content.ifBlank { item.summary },
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.verticalScroll(rememberScrollState()).weight(1f, fill = false),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("بستن") }
+                    if (item.link.isNotBlank()) {
+                        TextButton(onClick = { uriHandler.openUri(item.link) }) { Text("باز کردن در مرورگر") }
                     }
                 }
             }

@@ -9,6 +9,7 @@ data class PosItem(
     val id: Int,
     val title: String,
     val summary: String,
+    val content: String,
     val link: String,
 )
 
@@ -18,7 +19,7 @@ object PosmanaApi {
     private const val BASE = "https://posmana.com/wp/index.php?rest_route=/wp/v2/"
 
     fun load(kind: String): List<PosItem> {
-        val endpoint = URL("${BASE}${kind}&per_page=20&_fields=id,title,excerpt,link")
+        val endpoint = URL("${BASE}${kind}&per_page=20&_fields=id,title,excerpt,content,link")
         val connection = endpoint.openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
         connection.connectTimeout = 15_000
@@ -31,12 +32,13 @@ object PosmanaApi {
                 id = item.optInt("id"),
                 title = plain(item.optJSONObject("title")?.optString("rendered").orEmpty()),
                 summary = plain(item.optJSONObject("excerpt")?.optString("rendered").orEmpty()),
+                content = plain(item.optJSONObject("content")?.optString("rendered").orEmpty()),
                 link = item.optString("link"),
             )
         }
     }
 
-    private fun plain(html: String): String = html
+    internal fun plain(html: String): String = html
         .replace(Regex("<[^>]+>"), " ")
         .replace("&#8217;", "'")
         .replace("&amp;", "&")

@@ -11,11 +11,9 @@ Scaffold only. No APK has been built on this host because no Android SDK is inst
 ## Build when the SDK is available
 
 ```bash
-# generate the wrapper once, if needed
-gradle wrapper --gradle-version 8.14
-
 ./gradlew :app:assembleDebug
 ./gradlew :app:installDebug
+./gradlew :app:testDebugUnitTest
 ```
 
 Requirements: Android SDK platform 35, build-tools 35, JDK 17+, Android Studio or command-line tools with accepted licenses.

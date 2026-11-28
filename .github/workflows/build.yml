@@ -1,0 +1,47 @@
+name: Build POSMANA Android client
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check scaffold files
+        run: |
+          for f in README.md handoff.md settings.gradle.kts build.gradle.kts \
+                   gradle.properties gradlew gradle/wrapper/gradle-wrapper.jar \
+                   app/build.gradle.kts app/src/main/AndroidManifest.xml \
+                   app/src/main/res/values/styles.xml \
+                   app/src/main/java/com/imanbarati/posmana/MainActivity.kt \
+                   app/src/main/java/com/imanbarati/posmana/PosmanaApi.kt; do
+            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: posmana-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
