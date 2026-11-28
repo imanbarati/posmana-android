@@ -1,6 +1,5 @@
 package com.imanbarati.posmana
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,16 +15,16 @@ class MainActivityTest {
 
     @Test
     fun navigation_and_search_are_visible() {
-        composeRule.onNodeWithText("پوزمانا").assertExists()
-        composeRule.onNodeWithText("نوشته ها").assertExists()
-        composeRule.onNodeWithText("صفحات").assertExists()
-        composeRule.onNodeWithText("جستجو").assertExists()
+        composeRule.onNodeWithText("پوزمانا").fetchSemanticsNode()
+        composeRule.onNodeWithText("نوشته ها").fetchSemanticsNode()
+        composeRule.onNodeWithText("صفحات").fetchSemanticsNode()
+        composeRule.onNodeWithText("جستجو").fetchSemanticsNode()
     }
 
     @Test
     fun switching_tabs_keeps_navigation_visible() {
         composeRule.onNodeWithText("صفحات").performClick()
-        composeRule.onNodeWithText("نوشته ها").assertExists()
-        composeRule.onNodeWithText("صفحات").assertExists()
+        composeRule.onNodeWithText("نوشته ها").fetchSemanticsNode()
+        composeRule.onNodeWithText("صفحات").fetchSemanticsNode()
     }
 }
