@@ -33,4 +33,8 @@ jobs:
           profile: pixel_7
           script: |
             chmod +x gradlew
-            ./gradlew :app:connectedDebugAndroidTest --no-daemon
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon || {
+              echo "=== logcat tail on failure ==="
+              adb logcat -d -t 800 | grep -iE 'FATAL|AndroidRuntime|Exception|crash|Instrumentation' | tail -100
+              exit 1
+            }
