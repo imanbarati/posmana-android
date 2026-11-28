@@ -20,12 +20,11 @@ Living list. Status is updated only after a verified run, never on intent.
 | JVM test for REST JSON parsing | achieved | CI unit-test step success on commit `ae18ffe` |
 | Signed release for v0.1.1 | achieved | Release `v0.1.1`, `posmana-0.1.1.apk` (6,476,612 bytes), apksigner verified |
 | Offline caching | achieved | `PosmanaCache.kt` + round-trip JVM tests; CI green on commit `c8b0a01` |
-| Instrumented UI tests | compiled, not executed | CI runs `46147413069` and `46151146029`: emulator booted on macOS but "Starting 0 tests" then "Instrumentation run failed due to Process crashed"; workflow is manual-only until fixed |
+| Instrumented UI tests | passing | CI run `46155483750`: 2/2 tests passed on macOS API 35 emulator after declaring `AndroidJUnitRunner` |
 | Signed release v0.1.2 | achieved | `posmana-0.1.2.apk` (6,476,616 bytes), versionCode 3, apksigner verified |
 
 ## Next goals (not started)
 
 1. Install the APK on a physical arm64 device and verify first paint, RTL layout, scrolling, search, detail dialog, load more, and offline fallback.
-2. Run the instrumented tests on a local emulator or macOS runner; GitHub Linux runners failed to boot an emulator twice.
-3. Replace the generated signing keystore with the project's own key before public distribution.
-4. Add deep links from the website to the app for acquisition attribution.
+2. Replace the generated signing keystore with the project's own key before public distribution.
+3. Add deep links from the website to the app for acquisition attribution.

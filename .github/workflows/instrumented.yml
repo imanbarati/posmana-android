@@ -1,9 +1,8 @@
 name: Instrumented UI tests (macOS)
 
-# Manual-only while instrumentation discovery is unresolved.
-# Last attempts: "Starting 0 tests" then "Instrumentation run failed due to
-# Process crashed" (CI runs 46147413069 and 46151146029).
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
