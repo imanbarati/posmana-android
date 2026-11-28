@@ -55,4 +55,5 @@ The original brief ended with "handoff.md for gemini 4 neon". Neon is unresolved
 | Gradle/Kotlin scaffold | builds in CI | Actions run `46130002218`, `assembleDebug` success |
 | Unit tests | pass in CI | `:app:testDebugUnitTest` success |
 | Debug APK | built, 8.3 MB | artifact `posmana-debug-apk` on the successful run |
+| Signed release APK | published | Release `v0.1.0`, asset `posmana-0.1.0.apk` (6,476,612 bytes), apksigner verified |
 | First paint on device | not verified | no emulator/device run yet |
