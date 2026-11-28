@@ -6,7 +6,7 @@ Start with [`handoff.md`](handoff.md) — it is written for the next agent and s
 
 ## Current status
 
-Scaffold only. No APK has been built on this host because no Android SDK is installed. The REST endpoint and data shape are verified against the live plain-permalink site.
+Scaffold verified by CI. This host has no Android SDK, so no local build was attempted, but GitHub Actions installs SDK 35, runs `assembleDebug` and unit tests, and uploads a debug APK (8.3 MB on run `46130002218`). The app has not yet been installed or exercised on a device.
 
 ## Build when the SDK is available
 

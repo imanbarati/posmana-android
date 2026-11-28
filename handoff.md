@@ -47,6 +47,7 @@ The original brief ended with "handoff.md for gemini 4 neon". Neon is unresolved
 | Item | State | Evidence |
 |---|---|---|
 | REST endpoint research | done | `README.md`, TanStack frontend `wp.ts` |
-| Gradle/Kotlin scaffold | written, not built | no Android SDK on this host |
-| First paint on device | not verified | — |
-| Installable APK | not achieved | — |
+| Gradle/Kotlin scaffold | builds in CI | Actions run `46130002218`, `assembleDebug` success |
+| Unit tests | pass in CI | `:app:testDebugUnitTest` success |
+| Debug APK | built, 8.3 MB | artifact `posmana-debug-apk` on the successful run |
+| First paint on device | not verified | no emulator/device run yet |
