@@ -11,13 +11,14 @@ Living list. Status is updated only after a verified run, never on intent.
 | Signed release APK published automatically | Tag `v0.1.0`, asset `posmana-0.1.0.apk`, apksigner verified |
 | Search, retry states and in-app detail view | Source in `MainActivity.kt`; build verified in CI |
 
-## Current iteration
+## Verified this iteration
 
-| Goal | Status | Verification planned |
+| Goal | Status | Evidence |
 |---|---|---|
-| Each tagged release gets a higher `versionCode` | implemented | `v0.1.1` release log: `aapt dump badging` |
-| Page-based "Load more" | implemented | CI build + unit tests |
-| JVM test for REST JSON parsing | implemented | CI unit-test step |
+| Each tagged release gets a higher `versionCode` | achieved | `v0.1.0` versionCode 1; `v0.1.1` aapt reports versionCode 2, versionName 0.1.1 |
+| Page-based "Load more" | achieved | CI `assembleDebug` success on commit `ae18ffe` |
+| JVM test for REST JSON parsing | achieved | CI unit-test step success on commit `ae18ffe` |
+| Signed release for v0.1.1 | achieved | Release `v0.1.1`, `posmana-0.1.1.apk` (6,476,612 bytes), apksigner verified |
 
 ## Next goals (not started)
 
