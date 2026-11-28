@@ -26,7 +26,7 @@ android {
         applicationId = "com.imanbarati.posmana"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = (System.getenv("RELEASE_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("RELEASE_VERSION") ?: "0.1.0"
     }
 

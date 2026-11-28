@@ -58,17 +58,21 @@ fun PosmanaApp() {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
+    var page by remember { mutableIntStateOf(1) }
+    var hasMore by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf<PosItem?>(null) }
     val kind = if (tab == 0) "posts" else "pages"
     val filtered = if (query.isBlank()) items else items.filter {
         it.title.contains(query, ignoreCase = true) || it.summary.contains(query, ignoreCase = true)
     }
 
-    LaunchedEffect(kind, reload) {
+    LaunchedEffect(kind, reload, page) {
         loading = true
         error = null
         try {
-            items = withContext(Dispatchers.IO) { PosmanaApi.load(kind) }
+            val result = withContext(Dispatchers.IO) { PosmanaApi.load(kind, page) }
+            items = if (page == 1) result else items + result
+            hasMore = result.size == 20
         } catch (exception: Exception) {
             error = exception.message ?: "خطا در اتصال به سایت"
         } finally {
@@ -80,8 +84,8 @@ fun PosmanaApp() {
         Scaffold(topBar = { TopAppBar(title = { Text("پوزمانا") }) }) { padding ->
             Column(Modifier.padding(padding)) {
                 TabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("نوشته ها") })
-                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("صفحات") })
+                    Tab(selected = tab == 0, onClick = { tab = 0; page = 1; query = "" }, text = { Text("نوشته ها") })
+                    Tab(selected = tab == 1, onClick = { tab = 1; page = 1; query = "" }, text = { Text("صفحات") })
                 }
                 OutlinedTextField(
                     value = query,
@@ -105,7 +109,7 @@ fun PosmanaApp() {
                     filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("موردی برای نمایش نیست")
                     }
-                    else -> ItemList(filtered) { selected = it }
+                    else -> ItemList(filtered, hasMore, { selected = it }) { page += 1 }
                 }
                 selected?.let { DetailDialog(it) { selected = null } }
             }
@@ -114,7 +118,12 @@ fun PosmanaApp() {
 }
 
 @Composable
-private fun ItemList(items: List<PosItem>, onSelect: (PosItem) -> Unit) {
+private fun ItemList(
+    items: List<PosItem>,
+    hasMore: Boolean,
+    onSelect: (PosItem) -> Unit,
+    onLoadMore: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -127,6 +136,13 @@ private fun ItemList(items: List<PosItem>, onSelect: (PosItem) -> Unit) {
                     if (item.summary.isNotBlank()) {
                         Text(item.summary, style = MaterialTheme.typography.bodyMedium)
                     }
+                }
+            }
+        }
+        if (hasMore) {
+            item(key = "load-more") {
+                Button(onClick = onLoadMore, modifier = Modifier.fillMaxWidth()) {
+                    Text("بارگذاری بیشتر")
                 }
             }
         }

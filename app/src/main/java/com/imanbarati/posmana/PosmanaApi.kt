@@ -18,13 +18,17 @@ object PosmanaApi {
     // currently exposed by this WordPress installation (rest_no_route).
     private const val BASE = "https://posmana.com/wp/index.php?rest_route=/wp/v2/"
 
-    fun load(kind: String): List<PosItem> {
-        val endpoint = URL("${BASE}${kind}&per_page=20&_fields=id,title,excerpt,content,link")
+    fun load(kind: String, page: Int = 1): List<PosItem> {
+        val endpoint = URL("${BASE}${kind}&per_page=20&page=${page.coerceAtLeast(1)}&_fields=id,title,excerpt,content,link")
         val connection = endpoint.openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
         val body = connection.inputStream.bufferedReader().use(BufferedReader::readText)
+        return parse(body)
+    }
+
+    internal fun parse(body: String): List<PosItem> {
         val array = JSONArray(body)
         return (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
