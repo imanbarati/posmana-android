@@ -57,7 +57,7 @@ jobs:
           cp "$APK" "app/build/outputs/apk/release/posmana-${RELEASE_VERSION}.apk"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: POSMANA Android v${{ env.RELEASE_VERSION }}
           files: app/build/outputs/apk/release/posmana-*.apk
